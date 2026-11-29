@@ -2,56 +2,86 @@
 import { initBreeds } from './breeds.js';
 import { initCharts } from './charts.js';
 import { initFarm } from './farm.js';
+import { initSimulator } from './simulator.js';
+import { initDairyPanel, stationDescription } from './dairy.js';
+import { loadHerd } from './farm-data.js';
+import { select } from './store.js';
 
-const VIEWS = ['inicio', 'atlas', 'anatomia', 'nutricao', 'racas'];
+const VIEWS = ['inicio', 'fazenda', 'anatomia', 'nutricao', 'racas'];
 const $ = (id) => document.getElementById(id);
+let simulator;
 
-function route(focus) {
+function route(focus = false) {
   const id = decodeURIComponent(location.hash.slice(1));
-  const target = id ? document.getElementById(id) : null;
+  const target = id ? $(id) : null;
   const view = (target && target.closest('.view')) || $(VIEWS.includes(id) ? id : 'inicio');
-  document.querySelectorAll('.view').forEach((v) => { v.hidden = v !== view; });
-  document.querySelectorAll('#main-nav a').forEach((a) => {
-    if (a.dataset.section === view.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  if (!view) return;
+  document.querySelectorAll('.view').forEach((section) => { section.hidden = section !== view; });
+  document.querySelectorAll('#main-nav a').forEach((link) => {
+    if (link.dataset.section === view.id) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   });
-  if (target && target !== view) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
-  if (focus) { const hd = view.querySelector('h1, h2'); if (hd) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); } }
-}
-
-function stubs() {
-  const err = $('viewer-error');
-  if (err) {
-    $('viewer-error-text').textContent = 'O atlas anatômico 3D ainda não está disponível. O ambiente da fazenda está em desenvolvimento.';
-    $('viewer-retry').hidden = true; err.hidden = false;
+  if (target && target !== view) target.scrollIntoView({ block: 'start' });
+  else window.scrollTo(0, 0);
+  if (focus) {
+    const heading = view.querySelector('h1, h2');
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   }
-  ['btn-rotate-left', 'btn-rotate-right', 'btn-zoom-in', 'btn-zoom-out', 'btn-autorotate', 'btn-reset-view'].forEach((id) => { if ($(id)) $(id).disabled = true; });
-  document.querySelectorAll('[data-loading]').forEach((e) => { e.textContent = 'Módulo educativo ainda não implementado nesta versão.'; });
-  document.querySelectorAll('#nutrition-form input, #nutrition-form select, #nutrition-form button').forEach((e) => { e.disabled = true; });
-  if ($('nutrition-count')) $('nutrition-count').textContent = 'Busca de nutrientes indisponível nesta versão.';
 }
 
 function validateBreedData(data) {
   if (!data || !Array.isArray(data.breeds) || !data.breeds.length || !data.sources) {
     throw new Error('Formato inválido em breeds.json: esperado { breeds: [], sources: {} }.');
   }
+  for (const breed of data.breeds) {
+    if (!breed.id || !breed.name || !breed.fields) throw new Error('Há uma ficha de raça incompleta em breeds.json.');
+  }
+}
+
+function showError(message) {
+  const notice = document.createElement('p');
+  notice.className = 'notice';
+  notice.setAttribute('role', 'alert');
+  notice.textContent = message;
+  $('conteudo')?.prepend(notice);
 }
 
 async function start() {
   window.addEventListener('hashchange', () => route(true));
-  route(false); stubs();
+  route(false);
   try {
-    // O documento e breeds.json residem no mesmo diretório publicado pelo Pages.
-    const res = await fetch('./breeds.json');
-    if (!res.ok) throw new Error(`HTTP ${res.status} ao carregar ./breeds.json`);
-    const data = await res.json();
+    const dataUrl = new URL('./breeds.json', import.meta.url);
+    const response = await fetch(dataUrl);
+    if (!response.ok) throw new Error(`HTTP ${response.status} ao carregar ${dataUrl.pathname}`);
+    const data = await response.json();
     validateBreedData(data);
-    initBreeds(data); initCharts(data); initFarm(data);
-  } catch (e) {
-    console.error(e);
-    const p = document.createElement('p');
-    p.className = 'notice'; p.setAttribute('role', 'alert');
-    p.textContent = `Não foi possível inicializar os módulos educativos: ${e.message}. Abra o site por um servidor HTTP e confira o caminho de breeds.json.`;
-    $('conteudo').prepend(p);
+
+    // Os módulos educativos continuam a usar o conjunto completo de raças.
+    initBreeds(data);
+    initCharts(data);
+    initFarm(data); // Mantém compatibilidade com o cercado educativo antigo, se presente.
+
+    // O simulador operacional recebe apenas Jersey; dados de outros perfis ficam no Atlas educativo.
+    const jersey = data.breeds.find((breed) => breed.id === 'jersey');
+    const herd = loadHerd().filter((animal) => animal.breedId === 'jersey');
+    const dairy = initDairyPanel(herd, jersey);
+    const stationInfo = $('farm-station-info');
+    simulator = initSimulator({
+      herd,
+      onAnimalSelected(animal) {
+        dairy.select(animal);
+        select('jersey');
+      },
+      onStationSelected(stationId) {
+        if (stationInfo) stationInfo.textContent = stationDescription(stationId);
+      },
+    });
+    if (!simulator) showError('Não foi possível iniciar a fazenda 3D. Verifique suporte WebGL e carregamento do Three.js.');
+    window.addEventListener('pagehide', () => simulator?.dispose(), { once: true });
+  } catch (error) {
+    console.error(error);
+    showError(`Não foi possível inicializar a aplicação: ${error.message}. Abra o site por HTTP(S) e confira os arquivos publicados.`);
   }
 }
+
 start();

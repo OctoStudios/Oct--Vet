@@ -1,7 +1,7 @@
 /* Camera state and hybrid camera controls. */
 export function createCameraController(THREE, camera, canvas) {
   let mode = 'administrative';
-  let target = new THREE.Vector3(0, 1, 0);
+  const target = new THREE.Vector3(0, 1, 0);
   let yaw = 0.72;
   let pitch = 0.72;
   let distance = 48;
@@ -14,40 +14,55 @@ export function createCameraController(THREE, camera, canvas) {
     target.set(0, 1, 0);
     yaw = 0.72; pitch = 0.72; distance = 48;
   }
-
   function nearAnimal(position) {
+    if (!position) return;
     mode = 'near';
     target.copy(position); target.y += 1.2;
     yaw = 0.35; pitch = 0.5; distance = 9;
   }
-
   function update() {
-    const cy = Math.cos(pitch);
+    const horizontal = Math.cos(pitch);
     camera.position.set(
-      target.x + Math.sin(yaw) * cy * distance,
+      target.x + Math.sin(yaw) * horizontal * distance,
       target.y + Math.sin(pitch) * distance,
-      target.z + Math.cos(yaw) * cy * distance
+      target.z + Math.cos(yaw) * horizontal * distance
     );
     camera.lookAt(target);
   }
-
-  canvas.addEventListener('pointerdown', (event) => {
+  const onPointerDown = (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
     dragging = true; lastX = event.clientX; lastY = event.clientY;
     canvas.setPointerCapture?.(event.pointerId);
-  });
-  canvas.addEventListener('pointermove', (event) => {
+  };
+  const onPointerMove = (event) => {
     if (!dragging) return;
     const dx = event.clientX - lastX, dy = event.clientY - lastY;
     lastX = event.clientX; lastY = event.clientY;
     yaw -= dx * 0.006;
     pitch = Math.max(0.12, Math.min(1.35, pitch + dy * 0.005));
-  });
-  canvas.addEventListener('pointerup', () => { dragging = false; });
-  canvas.addEventListener('pointercancel', () => { dragging = false; });
-  canvas.addEventListener('wheel', (event) => {
-    event.preventEvent?.();
+  };
+  const stopDragging = () => { dragging = false; };
+  const onWheel = (event) => {
+    event.preventDefault();
     distance = Math.max(mode === 'near' ? 4 : 18, Math.min(mode === 'near' ? 18 : 72, distance + event.deltaY * 0.025));
-  }, { passive: true });
+  };
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', stopDragging);
+  canvas.addEventListener('pointercancel', stopDragging);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
 
-  return { mode: () => mode, setAdministrative: administrative, setNearAnimal: nearAnimal, update };
+  return {
+    mode: () => mode,
+    setAdministrative: administrative,
+    setNearAnimal: nearAnimal,
+    update,
+    dispose() {
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', stopDragging);
+      canvas.removeEventListener('pointercancel', stopDragging);
+      canvas.removeEventListener('wheel', onWheel);
+    },
+  };
 }
