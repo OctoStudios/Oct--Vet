@@ -37,20 +37,26 @@ function showError(message) {
   $('conteudo')?.prepend(note);
 }
 
-function initCoverIllustration() {
+function initCoverPhoto() {
   const cover = document.querySelector('.photo-slot');
   if (!cover || cover.querySelector('img')) return;
   const image = document.createElement('img');
-  image.src = new URL('./images/capa.svg', import.meta.url).href;
-  image.alt = 'Ilustração original de uma vaca Jersey em uma paisagem rural.';
-  image.addEventListener('error', () => image.remove(), { once: true });
+  image.src = 'https://upload.wikimedia.org/wikipedia/commons/3/3c/Jersey_cows_near_Brighstone%2C_Isle_of_Wight%2C_England.jpg';
+  image.alt = 'Vacas Jersey pastando em um campo verde, perto de Brighstone, na Ilha de Wight.';
+  image.loading = 'eager';
+  image.decoding = 'async';
+  image.addEventListener('error', () => {
+    image.remove();
+    const pending = cover.querySelector('.photo-pending');
+    if (pending) pending.textContent = 'A foto da capa não carregou. Verifique a conexão e recarregue a página.';
+  }, { once: true });
   cover.prepend(image);
 }
 
 async function start() {
   window.addEventListener('hashchange', () => route(true));
   route(false);
-  initCoverIllustration();
+  initCoverPhoto();
 
   let data;
   try {
@@ -78,7 +84,6 @@ async function start() {
     const herd = loadHerd().filter((animal) => animal.breedId === 'jersey');
     const dairy = initDairyPanel(herd, jersey);
     const stationInfo = $('farm-station-info');
-
     // Load Three.js only for the farm. A blocked CDN/WebGL must not disable search or other modules.
     const { initSimulator } = await import('./simulator.js');
     const simulator = await initSimulator({
