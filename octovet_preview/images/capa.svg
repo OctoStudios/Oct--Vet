@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Vaca Jersey na fazenda</title>
+  <desc id="desc">Ilustração vetorial original de uma vaca Jersey em um pasto, com colinas e um celeiro ao fundo.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b8d7dc"/><stop offset="1" stop-color="#f2e8d5"/></linearGradient>
+    <linearGradient id="field" x2="0" y2="1"><stop stop-color="#8da66a"/><stop offset="1" stop-color="#526d43"/></linearGradient>
+    <linearGradient id="coat" x2="0" y2="1"><stop stop-color="#a9683e"/><stop offset="1" stop-color="#70432f"/></linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#sky)"/>
+  <circle cx="930" cy="170" r="78" fill="#f2cf7d" opacity=".9"/>
+  <path d="M0 465 Q220 315 440 450 T850 420 T1200 405 V900 H0Z" fill="#a8b77c"/>
+  <path d="M0 555 Q240 425 480 545 T910 500 T1200 525 V900 H0Z" fill="url(#field)"/>
+  <g transform="translate(810 325)">
+    <path d="M0 102 145 12 290 102v190H0Z" fill="#8d5139"/>
+    <path d="M-24 110 145-2l169 112-14 20L145 28 0 130Z" fill="#554438"/>
+    <rect x="104" y="170" width="84" height="122" fill="#503c31"/>
+    <path d="M121 292v-97h50v97" fill="#b78a5a"/>
+  </g>
+  <g transform="translate(175 300)">
+    <ellipse cx="370" cy="390" rx="300" ry="34" fill="#34462f" opacity=".22"/>
+    <!-- body -->
+    <path d="M176 194 Q202 118 346 126 Q468 127 515 206 L490 337 Q459 381 261 372 Q172 361 152 310Z" fill="url(#coat)" stroke="#50382c" stroke-width="9"/>
+    <path d="M211 184 Q264 143 315 158 Q348 182 333 236 Q301 271 224 252Z" fill="#f2e8d5"/>
+    <path d="M398 236 Q447 191 497 224 L484 307 Q453 339 396 315Z" fill="#f2e8d5"/>
+    <!-- neck and head -->
+    <path d="M440 188 Q469 118 521 115 L584 145 598 237 Q570 280 509 262 L471 311Z" fill="url(#coat)" stroke="#50382c" stroke-width="8"/>
+    <path d="M520 116 Q536 85 571 92 L601 116 573 133Z" fill="#70432f"/>
+    <path d="M520 126 486 102 476 113 508 147M579 110 605 85 615 96 591 132" fill="#f2e8d5" stroke="#50382c" stroke-width="7" stroke-linejoin="round"/>
+    <ellipse cx="592" cy="203" rx="39" ry="25" fill="#d99a7c"/>
+    <circle cx="555" cy="157" r="8" fill="#211f1a"/><circle cx="557" cy="155" r="2.5" fill="#fff"/>
+    <path d="M577 220q15 9 29 0" fill="none" stroke="#70432f" stroke-width="5" stroke-linecap="round"/>
+    <!-- legs -->
+    <path d="M212 339 205 478 Q205 499 231 499 H260 Q273 491 267 474 L286 356M397 357 405 478 Q405 499 431 499 H460 Q474 490 465 473 L471 343" fill="#70432f" stroke="#50382c" stroke-width="8"/>
+    <path d="M203 479h65M402 479h66" stroke="#352b25" stroke-width="12" stroke-linecap="round"/>
+    <!-- tail -->
+    <path d="M177 222 Q104 249 119 325 Q128 354 101 373" fill="none" stroke="#70432f" stroke-width="12" stroke-linecap="round"/>
+    <path d="m94 364-20 23 30 3" fill="#352b25"/>
+    <!-- collar -->
+    <path d="M475 172 Q490 222 475 279" fill="none" stroke="#d6b66f" stroke-width="10"/>
+    <circle cx="478" cy="233" r="11" fill="#d6b66f"/>
+  </g>
+  <g fill="#f2e8d5" opacity=".85"><path d="M90 655q12-43 24 0 13-38 25 0 14-29 24 0Z"/><path d="M630 695q10-36 20 0 11-31 22 0 12-24 22 0Z"/><path d="M1070 645q10-38 20 0 11-33 22 0 12-25 22 0Z"/></g>
+</svg>
