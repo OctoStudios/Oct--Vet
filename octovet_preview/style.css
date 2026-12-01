@@ -1,30 +1,17 @@
-
-/* ============================== Etapa 3D Jersey ============================== */
-#farm3d-canvas {
-  display: block;
-  width: 100%;
-  height: clamp(22rem, 62vh, 42rem);
-  border: var(--border-strong);
-  border-radius: var(--radius);
-  background: #bfd2a0;
-  cursor: grab;
-  touch-action: none;
-}
-#farm3d-canvas:active { cursor: grabbing; }
-.farm-herd-list {
-  margin: 0 0 var(--sp-4);
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: var(--sp-2);
-}
-.farm-herd-list li { margin: 0; }
-.farm-animal-button {
-  width: 100%;
-  text-align: left;
-}
-#dairy-summary p { font-size: var(--fs-sm); }
-#dairy-summary { margin-bottom: var(--sp-3); }
-@media (max-width: 39.99em) {
-  #farm3d-canvas { height: 20rem; }
-}
+/* Additional styles for the integrated 3D farm and education modules. */
+#farm3d-canvas { display:block; width:100%; height:clamp(22rem,62vh,42rem); border:var(--border-strong); border-radius:var(--radius); background:#bfd2a0; cursor:grab; touch-action:none; }
+#farm3d-canvas:active { cursor:grabbing; }
+.farm-herd-list { margin:0 0 var(--sp-4); padding:0; list-style:none; display:grid; gap:var(--sp-2); }
+.farm-herd-list li { margin:0; }
+.farm-animal-button { width:100%; text-align:left; }
+#dairy-summary p { font-size:var(--fs-sm); }
+#dairy-summary { margin-bottom:var(--sp-3); }
+.chart-grid { display:grid; gap:var(--sp-4); }
+.chart-card { min-width:0; }
+.system-list button { width:auto; }
+#anatomy-detail, #nutrient-detail { align-self:start; }
+.nutrition-item { list-style:none; }
+.nutrition-item button { width:100%; text-align:left; }
+@media (min-width:40em) { .breed-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:56em) { .farm-layout { grid-template-columns:minmax(0,1fr) 20rem; align-items:start; } .anatomy-layout { grid-template-columns:14rem minmax(0,1fr) minmax(0,1.3fr); } .system-list { flex-direction:column; } .system-list button { width:100%; } .nutrition-layout { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); } .chart-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .chart-wide { grid-column:1/-1; } }
+@media (max-width:39.99em) { #farm3d-canvas { height:20rem; } .main-nav { order:3; width:100%; overflow-x:auto; } .main-nav ul { flex-wrap:nowrap; } .main-nav a { white-space:nowrap; } }
