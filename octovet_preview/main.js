@@ -15,7 +15,6 @@ function route(focus = false) {
   const target = id ? $(id) : null;
   const view = (target && target.closest('.view')) || $(VIEWS.includes(id) ? id : 'inicio');
   if (!view) return;
-
   document.querySelectorAll('.view').forEach((section) => { section.hidden = section !== view; });
   document.querySelectorAll('#main-nav a').forEach((link) => {
     if (link.dataset.section === view.id) link.setAttribute('aria-current', 'page');
@@ -27,6 +26,7 @@ function route(focus = false) {
     const heading = view.querySelector('h1,h2');
     if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   }
+  window.dispatchEvent(new Event('octovet:route'));
 }
 
 function showError(message) {
@@ -84,20 +84,26 @@ async function start() {
     const herd = loadHerd().filter((animal) => animal.breedId === 'jersey');
     const dairy = initDairyPanel(herd, jersey);
     const stationInfo = $('farm-station-info');
-    // Load Three.js only for the farm. A blocked CDN/WebGL must not disable search or other modules.
+
+    // Try a direct local-module import. If it fails, report the exact CDN/WebGL cause.
     const { initSimulator } = await import('./simulator.js');
-    const simulator = await initSimulator({
+    const simulator = initSimulator({
       herd,
       onAnimalSelected(animal) { dairy.select(animal); select('jersey'); },
       onStationSelected(id) { if (stationInfo) stationInfo.textContent = stationDescription(id); },
     });
+
     if (!simulator) {
-      showError('A fazenda 3D não iniciou. Verifique o suporte WebGL e tente recarregar a página. Os módulos de pesquisa e conteúdo continuam disponíveis.');
+      showError('A fazenda 3D não iniciou. Verifique o suporte WebGL no navegador e recarregue a página. A pesquisa e os demais módulos continuam disponíveis.');
+    } else {
+      const resize = () => window.dispatchEvent(new Event('octovet:resize'));
+      window.addEventListener('octovet:route', resize);
+      window.addEventListener('resize', resize);
+      window.addEventListener('pagehide', () => simulator.dispose(), { once: true });
     }
-    window.addEventListener('pagehide', () => simulator?.dispose(), { once: true });
   } catch (error) {
     console.error('Falha ao carregar a fazenda 3D:', error);
-    showError('A fazenda 3D não carregou. Verifique a conexão com o serviço Three.js e o suporte WebGL; a pesquisa e os demais módulos continuam disponíveis.');
+    showError(`A fazenda 3D não carregou: ${error.message}. Verifique a conexão com o CDN Three.js e o suporte WebGL; a pesquisa continua disponível.`);
   }
 }
 
